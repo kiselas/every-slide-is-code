@@ -25,7 +25,7 @@ deck-kit is a set of rules and recipes that closes those gaps, plus a small runt
 
 - **one source, every format.** The HTML deck animates; its rest frames become a vector PDF and a PPTX with speaker notes; its timeline becomes a GIF or MP4;
 - **exact jumps.** `#7.2`, the overview, presenter view and the clicker land on a precise state with no replay;
-- **checks a machine can run.** Every rest frame, and every moment of every animation, is linted for text escaping its box, tiny text, overlaps and the safe area, with and without webfonts, and laid out on a contact sheet for review;
+- **checks a machine can run.** Every rest frame, and frames sampled through the animations, are linted for text that is cut, escapes its box or runs into other text, tiny text, contrast and the safe area, with and without webfonts, and laid out on a contact sheet for review;
 - **cheap to run.** A slide that has finished animating stops rendering; a still slide costs almost nothing, even on battery;
 - **edits in one line.** Change an easing, a colour or a number, re-export, and get the same deck with one difference.
 
@@ -54,6 +54,18 @@ Tare is a seed pitch for a fictional product, a scale that weighs kitchen food w
 Transitions carry meaning: the **camera** feeds down the receipt inside a chapter, the receipt is **torn off** between chapters, the device **morphs** into a diagram node, and a **zoom** dives from that node into the printed ticket.
 
 See it live at [kiselas.github.io/every-slide-is-code](https://kiselas.github.io/every-slide-is-code/) (the starter deck is at [/template.html](https://kiselas.github.io/every-slide-is-code/template.html)), or open [`examples/demo/deck.html`](examples/demo/deck.html) locally in Chrome. Click or press → to advance; move the mouse for the control bar (slide title, step dots, a scrubber to jump anywhere); **O** or **Esc** for all slides, **P** for presenter view, **?** for shortcuts.
+
+## More decks
+
+Four examples, four looks. **[▶ Open the gallery](https://kiselas.github.io/every-slide-is-code/examples/)**, or open any `examples/*/deck.html` in Chrome.
+
+<table>
+<tr>
+<td width="33%"><a href="https://kiselas.github.io/every-slide-is-code/examples/showcase/deck.html"><img src="examples/showcase/preview.jpg" alt="Dark slide with three signal lines, their peaks marked at different times"></a><br><b>Product launch</b><br><sub>Dark stage, kinetic type, flash, whip, glitch and dither transitions. <a href="06-transitions.md">06</a> · <a href="10-stage.md">10</a></sub></td>
+<td width="33%"><a href="https://kiselas.github.io/every-slide-is-code/examples/code/deck.html"><img src="examples/code/preview.jpg" alt="Code diff with the added lines highlighted and explained"></a><br><b>Technical talk</b><br><sub>Code morphs between states, line focus, diffs, a file tree, a terminal. <a href="14-code-slides.md">14</a></sub></td>
+<td width="33%"><a href="https://kiselas.github.io/every-slide-is-code/examples/sketch/deck.html"><img src="examples/sketch/preview.jpg" alt="Hand-drawn architecture diagram with the bottleneck circled in red"></a><br><b>Hand-drawn</b><br><sub>Sketched SVG, shapes that morph into other shapes. <a href="15-sketch-and-morph.md">15</a></sub></td>
+</tr>
+</table>
 
 ## Quick start
 
@@ -95,12 +107,21 @@ node deck.mjs check ../my-deck.html --timeline --no-webfonts   # mid-animation, 
 node deck.mjs perf  ../my-deck.html                 # frame cost per slide and transition
 node deck.mjs sheet ../my-deck.html sheet.png       # contact sheet for review
 node deck.mjs pdf   ../my-deck.html deck.pdf        # vector, selectable text
-node deck.mjs pptx  ../my-deck.html deck.pptx       # static slides + speaker notes
+node deck.mjs pptx  ../my-deck.html deck.pptx       # one image per slide + speaker notes
 node deck.mjs gif   ../my-deck.html teaser.gif --hold 1.2 --to 30
+node deck.mjs mp4   ../my-deck.html talk.mp4 --timings t.json --voice voice.wav   # narrated video
+node deck.mjs analyze reference.pdf --out ref/      # palette, text sizes and density of a deck you like
 node deck.mjs bundle ../my-deck.html offline.html   # fonts and CDN scripts inlined
 ```
 
-Needs Node 18+ and Google Chrome; MP4 also needs ffmpeg. PDF and PPTX are deliberately static: PDF viewers do not play animation outside Acrobat, so every build's final state is designed to read on its own. Details in [12-export-qa.md](12-export-qa.md).
+Needs Node 18+ and Google Chrome; MP4 also needs ffmpeg. PDF and PPTX are deliberately static: PDF viewers do not play animation outside Acrobat, so every build's final state is designed to read on its own. PPTX slides are images, so their text cannot be edited in PowerPoint; edit the HTML and export again. Details in [12-export-qa.md](12-export-qa.md).
+
+Two more tools need only Node, no Chrome:
+
+```bash
+node scripts/plan.mjs SCRIPT.md --check --animatic   # lint the storyline and time it before any slide exists
+node scripts/palette.mjs --accent "#dd4428"          # a palette with roles and measured contrast from one colour
+```
 
 ## Contents
 
@@ -117,19 +138,22 @@ Needs Node 18+ and Google Chrome; MP4 also needs ffmpeg. PDF and PPTX are delibe
 | [08-diagrams.md](08-diagrams.md) | Flows, loops, architecture, timelines, blueprints |
 | [09-typography.md](09-typography.md) | Pairings, sizes, kinetic type that earns its place |
 | [10-stage.md](10-stage.md) | A world behind the slides: grain, parallax, marks between slides |
-| [11-presenting.md](11-presenting.md) | Keys, presenter view, the room, what to send |
+| [11-presenting.md](11-presenting.md) | Keys, presenter view, drawing on slides, the room, what to send |
 | [12-export-qa.md](12-export-qa.md) | Formats, check, contact sheet, transition strips, checklist |
 | [13-performance.md](13-performance.md) | What the runtime optimises, rules for deck code, measuring |
-| [runtime/](runtime/) | `deck.js` and `deck.css`, inlined into every deck |
+| [14-code-slides.md](14-code-slides.md) | Code on slides: morphs, line focus, diffs, terminal, file tree |
+| [15-sketch-and-morph.md](15-sketch-and-morph.md) | Hand-drawn SVG and path morphs |
+| [runtime/](runtime/) | `deck.js` and `deck.css`, inlined into every deck; optional `code` and `sketch` plugins |
 | [template/deck.html](template/deck.html) | Starter deck: builds, count, bars, line, flow, morph |
 | [export/](export/) | Exporter and linter (Node + Playwright) |
-| [examples/demo/](examples/demo/) | The Tare pitch: deck and storyline |
-| [scripts/](scripts/) | `sync-runtime.mjs` (new deck, refresh runtime), `pack-skill.sh` (zip for ChatGPT and Claude.ai; a `vX.Y.Z` tag builds it in CI) |
+| [template/SCRIPT.md](template/SCRIPT.md) | Storyline template for long decks |
+| [examples/](examples/) | Four decks: the Tare pitch with its storyline, a launch, a code talk, a sketched talk |
+| [scripts/](scripts/) | `sync-runtime.mjs` (new deck, refresh runtime), `plan.mjs` (storyline lint and timing), `palette.mjs` (palette from one colour), `pack-skill.sh` (zip for ChatGPT and Claude.ai; a `vX.Y.Z` tag builds it in CI) |
 | [sources.md](sources.md) | Sources and further reading |
 
 ## Contributing
 
-Pull requests are welcome: new chart and diagram recipes, transitions, prompts that worked for you (with a contact sheet), fixes to the runtime. Run `node export/deck.mjs check` on the template and the demo before sending.
+Pull requests are welcome: new chart and diagram recipes, transitions, prompts that worked for you (with a contact sheet), fixes to the runtime. Before sending, run `npm install`, then `npm test`, `npm run test:lint` and `npm run test:browser`.
 
 ## License
 

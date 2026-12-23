@@ -34,7 +34,8 @@ node deck.mjs check deck.html
 |---|---|
 | `tiny-text` | rendered text under 20 px (SVG text is measured after scaling) |
 | `safe-area` | text within 38 px of an edge (skip with `data-bleed`) |
-| `overlap` | two text boxes overlap (glyph bands, not font boxes) |
+| `overlap` | two texts overlap: their glyph bands, or the ink of single characters (a tall `$` running into the line above) |
+| `clipped-text` | at rest, a `clip-path: inset()` or `overflow: hidden` cuts into the glyphs, for example the tails of g, p, y |
 | `overflow` | a box with `overflow: hidden` clips its content |
 | `escapes-box` | text sticks out of the box it sits in (an element with a background or border), or out of the SVG rect/circle it is centred on; the message says by how many pixels |
 | `off-canvas` | a box extends past the slide edge (mark intended bleeds with `data-bleed`) |

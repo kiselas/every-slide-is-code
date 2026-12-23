@@ -86,6 +86,7 @@ anim('wipe-up',   { dur: .8, curve: ease.inOutCubic, f: (el, e) => ({ clip: `ins
 anim('wipe-down', { dur: .8, curve: ease.inOutCubic, f: (el, e) => ({ clip: `inset(0 0 ${(1 - e) * 100}% 0)` }) });
 anim('none', { dur: 0, f: (el, e) => ({ opacity: e > 0 ? 1 : 0 }) });
 // Line of text rises out from under an invisible edge. The runtime wraps the content.
+// The edge sits .3em below the box: with a tight line-height the descenders (g, p, y) hang out of it. At rest there is no clip.
 anim('mask', { dur: .9, curve: ease.outExpo,
   init(el) {
     const inner = document.createElement('span');
@@ -94,7 +95,7 @@ anim('mask', { dur: .9, curve: ease.outExpo,
     el.append(inner);
     return inner;
   },
-  f(el, e, i) { i.b.data.style.transform = `translateY(${(1 - e) * 115}%)`; return { clip: 'inset(-40% -8% 0 -8%)' }; } });
+  f(el, e, i) { i.b.data.style.transform = e < 1 ? `translateY(calc(${(1 - e) * 100}% + ${(1 - e) * .6}em))` : ''; return { clip: 'inset(-40% -8% -.3em -8%)' }; } });
 // SVG strokes draw themselves. Works on a geometry element or on a group.
 anim('draw', { dur: 1.2, curve: ease.inOutCubic,
   init(el) {
@@ -908,7 +909,7 @@ function applyBuild(b, st) {
   setStyle(b, 'visibility', op <= 0 ? 'hidden' : '');
   setStyle(b, 'transform', r.transform && raw < 1 ? r.transform : '');
   setStyle(b, 'filter', r.filter || '');
-  setStyle(b, 'clipPath', r.clip && (raw < 1 || b.name === 'mask') ? r.clip : '');
+  setStyle(b, 'clipPath', r.clip && raw < 1 ? r.clip : '');
 }
 
 // st records what the frame depended on: the latest end time it asked about (_end) and

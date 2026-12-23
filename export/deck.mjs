@@ -80,6 +80,22 @@ const CHROME_ARGS = ['--disable-background-timer-throttling', '--disable-rendere
 const launchOpts = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' };
 const buf = u8 => (Buffer.isBuffer(u8) ? u8 : Buffer.from(u8.buffer, u8.byteOffset, u8.byteLength));
 
+// Opens a deck and waits for its load event. A request to a font server or a CDN now and then never answers, and one
+// stuck request would hold the page for good: try again once, then say which request is stuck.
+async function openDeck(page, url) {
+  for (const timeout of [12000, 30000]) {
+    const pending = new Set(), add = r => pending.add(r), done = r => pending.delete(r);
+    page.on('request', add); page.on('requestfinished', done); page.on('requestfailed', done);
+    try { return await page.goto(url, { timeout }); }
+    catch (e) {
+      if (e.name !== 'TimeoutError') throw e;
+      const stuck = [...pending].map(r => r.url().slice(0, 120)).join('\n  ');
+      if (timeout === 30000) throw new Error(`the deck did not finish loading, twice.${stuck ? ` Still waiting for:\n  ${stuck}` : ''}\nCheck the network, or make the deck offline first: node deck.mjs bundle deck.html`);
+      console.warn(`the deck did not load in ${timeout / 1000} s, trying again${stuck ? ` (waiting for ${stuck})` : ''}`);
+    } finally { page.off('request', add); page.off('requestfinished', done); page.off('requestfailed', done); }
+  }
+}
+
 // A frame's signature: mean luma of a 16x9 grid, one hex byte per block. Two renders of the same time
 // differ by +-2 levels in a few dozen pixels (GPU rounding), so exact hashes never match; signatures do.
 async function frameSig(b, format) {
@@ -106,7 +122,7 @@ async function workerMain() {
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', e => errs.push(String(e)));
   if (cfg.nofonts) await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
-  await page.goto(pathToFileURL(cfg.inputAbs).href + '?render' + (cfg.hold ? `&hold=${cfg.hold}` : ''));
+  await openDeck(page, pathToFileURL(cfg.inputAbs).href + '?render' + (cfg.hold ? `&hold=${cfg.hold}` : ''));
   await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
   // --timings: the step holds come from a timings file (a voice-over's onsets). The runtime's timeline() returns the
   // live object that __draw reads, so resolving the holds here and rewriting its segments in place changes every
@@ -232,7 +248,7 @@ async function workerMain() {
       for (const i of t.slides) {
         for (const st of info.all.filter(s => s.i === i)) {
           await page.evaluate(({ i, step }) => window.__deck.show(i, step), st);
-          out.rest.push({ st, found: await page.evaluate(lint, { contrast: true }) });
+          out.rest.push({ st, found: await page.evaluate(lint, { contrast: true, rest: true }) });
         }
         if (!t.timeline) continue;
         // Mid-animation frames: things that are fine at rest can spill out while they move or count.
@@ -378,7 +394,7 @@ async function main() {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: scale });
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', e => errors.push(String(e)));
-    await page.goto(pathToFileURL(inputAbs).href + '?render' + (O.hold ? `&hold=${O.hold}` : ''));
+    await openDeck(page, pathToFileURL(inputAbs).href + '?render' + (O.hold ? `&hold=${O.hold}` : ''));
     await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
     const meta = await page.evaluate(() => ({ ...window.__meta, deck: window.__deck.slides, title: document.title }));
     await page.setViewportSize({ width: meta.W, height: meta.H });
@@ -699,6 +715,46 @@ function lint(opt = {}) {
   const alpha = el => { let a = 1; for (let e = el; e && e !== layer; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return 0; a *= +cs.opacity; } return a; };
   const short = s => JSON.stringify(s.length > 42 ? s.slice(0, 40) + '…' : s);
   const boxes = [], texts = []; let words = 0;
+  // Ink box of every character of an HTML text node: x from the layout, y from the font's own glyph bounds.
+  // Scaled or rotated text and SVG text return nothing (the line height then differs from the font's content box).
+  const pen = document.createElement('canvas').getContext('2d'), inks = new Map();
+  const inkOf = (n, el) => {
+    if (inks.has(n)) return inks.get(n);
+    const list = []; inks.set(n, list);
+    if (el instanceof SVGElement || n.data.length > 400) return list;
+    const cs = getComputedStyle(el), rg = document.createRange();
+    pen.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    if ('fontStretch' in pen && /^[a-z-]+$/.test(cs.fontStretch)) pen.fontStretch = cs.fontStretch;
+    for (let i = 0; i < n.data.length;) {
+      const ch = String.fromCodePoint(n.data.codePointAt(i)); rg.setStart(n, i); rg.setEnd(n, i += ch.length);
+      if (!ch.trim()) continue;
+      const r = rg.getBoundingClientRect(), up = cs.textTransform === 'uppercase' ? ch.toUpperCase() : cs.textTransform === 'lowercase' ? ch.toLowerCase() : ch;
+      const m = pen.measureText(up); if (r.width < 1 || Math.abs(r.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) > 3) continue;
+      const base = r.top + m.fontBoundingBoxAscent, x = r.left + m.actualBoundingBoxLeft * -1;
+      list.push({ ch: up, left: x, right: r.left + m.actualBoundingBoxRight, top: base - m.actualBoundingBoxAscent, bottom: base + m.actualBoundingBoxDescent, size: parseFloat(cs.fontSize) });
+    }
+    return list;
+  };
+  const touch = (A, B) => {
+    for (const a of inkOf(A.n, A.el)) for (const b of inkOf(B.n, B.el)) {
+      const need = Math.max(3, Math.min(a.size, b.size) * .06);
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > need && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > need) return [a.ch, b.ch];
+    }
+    return null;
+  };
+  const clipOf = el => {
+    let cut = null;
+    for (let e = el; e && !e.matches('.slide'); e = e.parentElement) {
+      const cs = getComputedStyle(e), r = e.getBoundingClientRect(), m = /^inset\(([^()]*?)(?: round .*)?\)$/.exec(cs.clipPath);
+      let c = null;
+      if (m) {
+        const v = m[1].trim().split(/\s+/), at = i => v[i] ?? v[i - 2] ?? v[0], px = (s, d) => /%$/.test(s) ? parseFloat(s) / 100 * d : parseFloat(s);
+        c = { top: r.top + px(at(0), r.height), right: r.right - px(at(1), r.width), bottom: r.bottom - px(at(2), r.height), left: r.left + px(at(3), r.width) };
+      } else if (/hidden|clip/.test(cs.overflowY) && cs.display !== 'inline') c = r;
+      if (c) cut = cut ? { top: Math.max(cut.top, c.top), right: Math.min(cut.right, c.right), bottom: Math.min(cut.bottom, c.bottom), left: Math.max(cut.left, c.left) } : { top: c.top, right: c.right, bottom: c.bottom, left: c.left };
+    }
+    return cut;
+  };
   const tw = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT);
   for (let n; (n = tw.nextNode());) {
     const txt = n.textContent.replace(/\s+/g, ' ').trim(), el = n.parentElement;
@@ -717,9 +773,9 @@ function lint(opt = {}) {
         add('error', 'safe-area', `${short(txt)} is within ${M}px of the edge`);
       // the font's content box is taller than the glyphs; compare glyph bands instead
       const pad = r.height * .2;
-      boxes.push({ el, txt, r: { left: r.left, right: r.right, top: r.top + pad, bottom: r.bottom - pad, width: r.width, height: r.height - pad * 2 } });
+      boxes.push({ n, el, txt, full: r, r: { left: r.left, right: r.right, top: r.top + pad, bottom: r.bottom - pad, width: r.width, height: r.height - pad * 2 } });
     }
-    if (rects.length) texts.push({ el, txt, size, rects });
+    if (rects.length) texts.push({ n, el, txt, size, rects });
   }
   for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) {
     const A = boxes[a], B = boxes[b];
@@ -727,6 +783,18 @@ function lint(opt = {}) {
     const ix = Math.min(A.r.right, B.r.right) - Math.max(A.r.left, B.r.left), iy = Math.min(A.r.bottom, B.r.bottom) - Math.max(A.r.top, B.r.top);
     if (ix > 2 && iy > 2 && ix * iy > .15 * Math.min(A.r.width * A.r.height, B.r.width * B.r.height))
       add('error', 'overlap', `${short(A.txt)} overlaps ${short(B.txt)}`);
+    else if (Math.min(A.full.right, B.full.right) - Math.max(A.full.left, B.full.left) > 2 && Math.min(A.full.bottom, B.full.bottom) - Math.max(A.full.top, B.full.top) > 2) {
+      // the bands miss a tall glyph ("$", "|", a descender) that runs into the neighbour: compare the ink of single characters
+      const hit = touch(A, B);
+      if (hit) add('error', 'overlap', `"${hit[0]}" of ${short(A.txt)} touches "${hit[1]}" of ${short(B.txt)}`);
+    }
+  }
+  // At rest nothing may cut a glyph: a clip-path: inset() left on the text or around it, or overflow: hidden closer than the ink.
+  if (opt.rest) for (const { n, el, txt, size } of texts) {
+    if (el.closest('[data-bleed]')) continue;
+    const cut = clipOf(el); if (!cut) continue;
+    const px = Math.max(0, ...inkOf(n, el).map(g => Math.max(cut.top - g.top, g.bottom - cut.bottom, cut.left - g.left, g.right - cut.right)));
+    if (px > Math.max(2, size * .03)) add('error', 'clipped-text', `${short(txt)} is cut by ${Math.round(px)}px`, px);
   }
   for (const el of layer.querySelectorAll('*')) {
     if (el instanceof SVGElement || alpha(el) < .05) continue;

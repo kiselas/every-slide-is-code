@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deck-kit · example decks</title>
+<meta name="description" content="Four presentations built in code with deck-kit, and the starter deck. Each one is a single HTML file that runs in the browser.">
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --ink: #111; --muted: #595959; --rule: #d9d9d9; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121212; --ink: #f3f3f3; --muted: #a8a8a8; --rule: #383838; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 56px 24px 80px; }
+  h1 { margin: 0 0 8px; font-size: clamp(30px, 5vw, 46px); line-height: 1.1; letter-spacing: -.02em; }
+  .lead { margin: 0 0 40px; max-width: 62ch; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px 32px; }
+  article a { color: inherit; text-decoration: none; }
+  article img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--rule); }
+  article a:hover h2, article a:focus-visible h2 { text-decoration: underline; text-underline-offset: 4px; }
+  h2 { margin: 14px 0 4px; font-size: 21px; line-height: 1.25; }
+  article p { margin: 0; color: var(--muted); }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); color: var(--muted); }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Example decks</h1>
+  <p class="lead">Each deck is one HTML file that draws itself in your browser. Click or press → to advance, O for all slides, P for presenter view.</p>
+  <div class="grid">
+    <article><a href="demo/deck.html"><img src="demo/preview.jpg" alt="The title slide of the Tare pitch with a scale read-out" width="960" height="540"><h2>Tare: a seed pitch</h2></a><p>Receipt paper, charts that argue one click at a time, a chapter torn off like a till roll.</p></article>
+    <article><a href="showcase/deck.html"><img src="showcase/preview.jpg" alt="Three signal lines with their peaks marked at different times" width="960" height="540" loading="lazy"><h2>Blackbox: a product launch</h2></a><p>A dark stage deck with kinetic type and six more transitions.</p></article>
+    <article><a href="code/deck.html"><img src="code/preview.jpg" alt="A code diff with the added lines highlighted and explained" width="960" height="540" loading="lazy"><h2>Stale prices: a postmortem</h2></a><p>Code that morphs between states, line focus, diffs, a file tree and a terminal.</p></article>
+    <article><a href="sketch/deck.html"><img src="sketch/preview.jpg" alt="A hand-drawn architecture diagram with the bottleneck circled in red" width="960" height="540" loading="lazy"><h2>Relay: an architecture talk</h2></a><p>Hand-drawn diagrams on squared paper, and shapes that turn into other shapes.</p></article>
+    <article><a href="../template/deck.html"><img src="template.jpg" alt="A bar chart with one bar highlighted" width="960" height="540" loading="lazy"><h2>The starter deck</h2></a><p>Nine plain slides to begin from: builds, a count-up, bars, a line, a flow and a morph.</p></article>
+  </div>
+  <footer>All companies and numbers in these decks are invented. Built with <a href="https://github.com/kiselas/every-slide-is-code">deck-kit</a>.</footer>
+</main>
+</body>
+</html>
