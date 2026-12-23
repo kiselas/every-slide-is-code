@@ -213,7 +213,7 @@ body.dk-presenter { background: #111; color: #eee; overflow: hidden; }
 }
 .deck { background: var(--bg); color: var(--ink); font-family: var(--text); }
 .slide { padding: 120px 150px; }
-.kicker { font: 600 22px/1 var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0 0 36px; }
+.kicker { font: 600 22px/1 var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--accent-text, var(--accent)); margin: 0 0 36px; }
 h1 { font: 400 168px/.92 var(--display); letter-spacing: -.02em; margin: 0; }
 h2 { font: 400 88px/1 var(--display); letter-spacing: -.01em; margin: 0 0 48px; max-width: 1450px; }
 .lede { font: 400 38px/1.35 var(--text); color: var(--muted); max-width: 1150px; margin: 0; }
@@ -225,11 +225,11 @@ h2 { font: 400 88px/1 var(--display); letter-spacing: -.01em; margin: 0 0 48px; 
 .chart text { font: 500 24px var(--text); fill: var(--muted); }
 .chart .val { font: 600 28px var(--text); fill: var(--ink); }
 .chart .axis { stroke: var(--line); stroke-width: 2; }
-.node rect { fill: #fff; stroke: var(--ink); stroke-width: 2.5; }
+.node rect { fill: var(--panel, #fff); stroke: var(--ink); stroke-width: 2.5; }
 .node text { font: 500 30px var(--text); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
 .edge { fill: none; stroke: var(--ink); stroke-width: 2.5; }
 .flow { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 2 34; }
-.card { position: absolute; background: var(--accent); color: #fff; border-radius: 28px; }
+.card { position: absolute; background: var(--accent); color: var(--on-accent, #fff); border-radius: 28px; }
 .card span { position: absolute; left: 44px; bottom: 36px; font: 400 64px/1 var(--display); }
 </style>
 </head>
@@ -293,7 +293,7 @@ h2 { font: 400 88px/1 var(--display); letter-spacing: -.01em; margin: 0 0 48px; 
   </section>
 
   <section class="slide" id="morph-b" data-title="Elements with the same data-morph key travel between slides" data-transition="morph">
-    <div class="card" data-morph="card" style="left:150px; top:150px; width:1620px; height:640px; background:var(--ink)"><span>After</span></div>
+    <div class="card" data-morph="card" style="left:150px; top:150px; width:1620px; height:640px; background:var(--ink); color:var(--bg)"><span>After</span></div>
     <p class="lede" style="position:absolute; left:150px; top:840px" data-anim="rise" data-delay=".5">Elements with the same data-morph key travel between slides.</p>
     <aside class="notes"><p>Magic move. Use it when the object is the same thing in both slides.</p></aside>
   </section>

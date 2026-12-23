@@ -964,7 +964,8 @@ function lint(opt = {}) {
       } catch { return null; }
     };
     const backdrop = (el, x, y, rc) => {
-      const st = document.elementsFromPoint(x, y);
+      // a table row paints its background through its cells and is never hit itself
+      const st = [...new Set(document.elementsFromPoint(x, y).flatMap(e => (/^t[dh]$/i.test(e.tagName) ? [e, e.parentElement, e.parentElement.parentElement] : [e])))];
       let k = st.indexOf(el); if (k < 0) k = st.findIndex(e => e.contains(el)); if (k < 0) return null;
       let acc = [0, 0, 0, 0];
       for (let j = k; j < st.length && acc[3] < .995; j++) {

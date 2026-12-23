@@ -103,7 +103,8 @@ async function open(ctx, target, { clock = false, init = null, ready = true } = 
 }
 
 // Frames are compared in a plain page: decode both PNGs and compare them.
-//   diff(a, b, 0)   exact: the share of pixels that differ at all (for "the same page rendered twice")
+//   diff(a, b, 0)   exact: the share of pixels that differ by more than one level of 255, which is how far the GPU rounds
+//                   a gradient over a photo differently from run to run (for "the same page rendered twice")
 //   diff(a, b)      "the same picture": the share of 16x16 blocks whose mean colour differs by more than 12 levels. Chrome
 //                   rasterises text a little differently in a composited layer (a transition) than in the page (a rest
 //                   frame): edges of glyphs move by a fraction of a pixel, block means do not. A 20 px shift, a missing
@@ -125,7 +126,7 @@ async function diff(a, b, thr = null) {
     const mark = (px, py) => { x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); };
     for (let i = 0; i < A.d.length; i += 4) {
       const p = i / 4, px = p % A.w, py = (p / A.w) | 0;
-      if (S === 1) { if (A.d[i] !== B.d[i] || A.d[i + 1] !== B.d[i + 1] || A.d[i + 2] !== B.d[i + 2]) { n++; mark(px, py); } continue; }
+      if (S === 1) { if (Math.max(Math.abs(A.d[i] - B.d[i]), Math.abs(A.d[i + 1] - B.d[i + 1]), Math.abs(A.d[i + 2] - B.d[i + 2])) > 1) { n++; mark(px, py); } continue; }
       const k = ((py / S) | 0) * bw + ((px / S) | 0);
       for (let c = 0; c < 3; c++) sum[k * 3 + c] += A.d[i + c] - B.d[i + c];
       cnt[k]++;
@@ -255,7 +256,12 @@ async function transitions(T, page, info, deck) {
   await page.addStyleTag({ content: CHROME_OFF });
   const tl = await page.evaluate(() => window.__deck.timeline());
   const strict = !!deck.fixture, bad = [], ambient = [], quirks = new Set();
-  let checked = 0;
+  let checked = 0, full = null, fullCtx = null;
+  const fullSize = async () => {
+    fullCtx = await context({ deviceScaleFactor: 1 });
+    const p = await open(fullCtx, page.url()); await p.addStyleTag({ content: CHROME_OFF });
+    return async t => { await p.evaluate(t => { window.__draw(t); }, t); return shot(p); };
+  };
   for (let i = 1; i < info.slides.length; i++) {
     const si = tl.segs.findIndex(g => g.kind === 'tr' && g.to.i === i);
     if (si < 0) continue;
@@ -274,8 +280,11 @@ async function transitions(T, page, info, deck) {
       bad.push(`${label}: ${msg}`); saveShots(`tr-${i + 1}-${name}`, Object.fromEntries(keys.map(k => [k, F[k]])));
     };
     checked++;
+    // At half scale the letters of a composited layer land on other half pixels, and dense light text on black shows it.
+    // A real jump is there at full scale too, so a difference counts only when the full-size frames differ as well.
+    const real = async (Ta, Tb) => { full ||= await fullSize(); const a = await full(Ta), b = await full(Tb); return (await diff(a, b)).frac > TOL; };
     let d = await diff(F.pre, F.p0);
-    if (d.frac > TOL) fail(`first frame differs from the last frame of slide ${i} by ${pct(d.frac)} in ${JSON.stringify(d.box)}`, ['pre', 'p0'], 'first');
+    if (d.frac > TOL && await real(g.t0 - 1e-3, g.t0)) fail(`first frame differs from the last frame of slide ${i} by ${pct(d.frac)} in ${JSON.stringify(d.box)}`, ['pre', 'p0'], 'first');
     d = await diff(F.p1, F.h0);
     if (d.frac > TOL) fail(`final frame differs from the first frame of the destination by ${pct(d.frac)} in ${JSON.stringify(d.box)}`, ['p1', 'h0'], 'final');
     const still = (await diff(F.h0, F.hm)).frac <= TOL;         // the destination does not move after the transition ends
@@ -289,6 +298,7 @@ async function transitions(T, page, info, deck) {
       if (!still) fail('the fixture destination should hold still', ['h0', 'hm'], 'still');
     }
   }
+  await fullCtx?.close();
   T.need(!bad.length, `all ${checked} transitions start and end on the neighbouring frames` + (bad.length ? `:\n        ${bad.join('\n        ')}\n        frames in ${keep}` : ''));
   for (const q of quirks) T.note(`quirk, judged harmless: ${q}`);
   if (ambient.length && !strict) T.note(`slides ${ambient.join(', ')} are still moving when their transition ends (step-0 builds or ambient motion): compared for continuity only`);

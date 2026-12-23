@@ -2246,15 +2246,17 @@ function locker(el, open) {
   const g = el.querySelector('.art'), D = 120, X = 20, Y = 60, d = (o, delay, cls) => svg('path', { class: cls || 'w2', d: o, 'data-anim': 'draw', 'data-delay': delay, 'data-dur': .9 }, g);
   d(`M${X - 14},${Y - 14} h${D * 5 + 28} v${D * 4 + 28} h${-(D * 5 + 28)} Z`, .2, 'w3');
   d(`M${X - 34},${Y - 34} h${D * 5 + 68}`, .5, 'w3'); d(`M${X + 20},${Y + D * 4 + 14} v26 M${X + D * 5 - 20},${Y + D * 4 + 14} v26`, .6, 'w3');
+  let leaf = () => {};
   for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) {
     const n = r * 5 + c + 1, x = X + c * D, y = Y + r * D, dl = .5 + (r + c) * .07;
     if (n === 14 && open) {
-      d(`M${x + 6},${y + 6} h108 v108 h-108 Z`, dl, 'w2 new'); d(`M${x + 6},${y + 6} l-46,22 v112 l46,-26`, dl + .3, 'w2 new');
+      d(`M${x + 6},${y + 6} h108 v108 h-108 Z`, dl, 'w2 new'); leaf = () => { const p = d(`M${x + 6},${y + 6} l-46,22 v112 l46,-26`, dl + .3, 'w2 new'); p.style.fill = BG; };   // drawn last: the open door covers its neighbours
       const p = svg('g', builds(0, 'pop', 1.5), g); svg('path', { class: 'w2', d: `M${x + 36},${y + 60} h54 v46 h-54 Z M${x + 63},${y + 60} v46` }, p); continue;
     }
     d(`M${x + 6},${y + 6} h108 v108 h-108 Z M${x + 98},${y + 50} v20`, dl, 'w1');
     svg('text', { class: 'q', x: x + 20, y: y + 38, text: n, ...builds(0, 'fade', dl + .4) }, g);
   }
+  leaf();
   dim(g, X - 14, X + D * 5 + 14, Y + D * 4 + 74, '2,400 mm', { b: builds(0, 'fade', 1.3) });
 }
 Deck.slide('title', { setup: el => locker(el, false) });

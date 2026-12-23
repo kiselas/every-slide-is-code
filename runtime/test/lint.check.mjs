@@ -20,6 +20,7 @@ const slides = {
   'grid-fine':     [null, '<h2 style="background:repeating-linear-gradient(0deg,#111 0 2px,#fff 2px 60px);padding:20px">Dark on grid</h2>'],
   'no-cyrillic':   ['missing-glyph', '<h2 style="font-family:\'Latin Only\',Arial,sans-serif">Привет</h2>'],
   'has-latin':     [null, '<h2 style="font-family:\'Latin Only\',Arial,sans-serif">Hello</h2>'],
+  'row-dark':      ['low-contrast', '<table><tr style="background:#111"><td>Dark row</td></tr></table>'],
   'tight-title':   [null, '<h2>Two lines of one title,<br>gypsy lights below</h2>'],
 };
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>lint fixture</title>
@@ -35,7 +36,7 @@ fs.rmSync(file, { force: true });
 const lines = r.stdout.split('\n').filter(l => /^(ERR|warn) /.test(l));
 let failed = 0;
 const need = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'}  ${what}`); if (!ok) failed++; };
-need(/^check: 10 rest frames/m.test(r.stdout), 'the fixture was checked');
+need(new RegExp(`^check: ${Object.keys(slides).length} rest frames`, 'm').test(r.stdout), 'the fixture was checked');
 for (const [id, [kind]] of Object.entries(slides)) {
   const own = lines.filter(l => l.includes(id));
   need(kind ? own.length === 1 && own[0].includes(kind) : own.length === 0, `${id}: ${kind ? `reports ${kind}` : 'no findings'}`);

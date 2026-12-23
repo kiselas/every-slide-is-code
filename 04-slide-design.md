@@ -13,6 +13,37 @@ Models have a house taste for slides: a dark navy or near-black background, a pu
 
 Say the choice and the reason in one line of the plan.
 
+## Choose the look first
+
+A style is easier to choose with the eyes than in words. When the brief names no style, or names two, show the deck's real title in three of them before any other slide exists, and wait for the choice:
+
+```bash
+node scripts/styles.mjs --list
+node scripts/styles.mjs --preview titles.html --title "Every third flight leaves late" --lede "..." --foot "..." --pick board,poster,ledger
+node export/deck.mjs sheet titles.html titles.png --cols 3        # the three side by side
+node scripts/styles.mjs --new my-deck.html --style board          # the starter deck in the chosen style; add --lang ru for Russian
+```
+
+- Pick three that differ in kind, not in colour: one taken from the subject's own objects, one typographic, one unexpected. For each, say in one line what it says about the subject.
+- Use the real title. "Lorem ipsum" hides exactly what matters: how this sentence looks in this font.
+- A Cyrillic title gets fonts that have Cyrillic letters by itself; `--lang en` or `--lang ru` overrides it.
+- If the user is not there to answer, take the one closest to the subject, say so, and go on.
+
+| Style | Fits | Example deck |
+|---|---|---|
+| `board` Departure board | schedules, logistics, operations | [examples/board](https://kiselas.github.io/every-slide-is-code/examples/board/deck.html) |
+| `poster` Swiss poster | campaigns, public decisions, one number | [examples/poster](https://kiselas.github.io/every-slide-is-code/examples/poster/deck.html) |
+| `blueprint` Blueprint | architecture, hardware, engineering proposals | [examples/blueprint](https://kiselas.github.io/every-slide-is-code/examples/blueprint/deck.html) |
+| `magazine` Magazine | people and places, fundraising, brand | [examples/magazine](https://kiselas.github.io/every-slide-is-code/examples/magazine/deck.html) |
+| `receipt` Receipt | food, retail, unit economics | [examples/demo](https://kiselas.github.io/every-slide-is-code/examples/demo/deck.html) |
+| `editorial` Editorial | strategy, reports read alone | [template](template/deck.html) |
+| `notebook` Lab notebook | research, a design in progress | [examples/sketch](https://kiselas.github.io/every-slide-is-code/examples/sketch/deck.html) |
+| `stage` Dark stage | launches, talks in a dark room | [examples/showcase](https://kiselas.github.io/every-slide-is-code/examples/showcase/deck.html) |
+| `ledger` Ledger | finance, board reviews, budgets | |
+| `terminal` Terminal | developer tools, incidents | |
+
+A style from the list is a starting point: tokens, fonts and one decoration on the title. The example decks show how far each one goes when the charts, the transitions and the last slide speak the same language. A style of your own, derived from the subject, is still better than any of the ten; put it next to two of them in the choice.
+
 ## The canvas
 
 1920×1080 pixels. A grid keeps slides consistent:
@@ -107,6 +138,12 @@ Paste the variables into the deck's `:root` and rename them to the deck's own vo
 - **Diagram**: a flow or an architecture that builds node by node.
 - **Timeline / roadmap**: one axis, milestones per step.
 - **Ask**: the number, the use, the date.
+- **Quote**: the words at 130–160 px on a full field of the accent or over a photo, the opening mark hanging outside the left edge, who said it in one line below. One per deck (`examples/poster`, slide 3; `examples/magazine`, slide 7).
+- **Before / after**: the same drawing twice at the same scale, or once with its parts moving on the click. Never two different pictures (`examples/poster`, slide 4; `examples/board`, slides 5 and 6).
+- **Full photo**: the picture owns the slide, one short claim on its calm part, a gradient only under the words. `check` measures the contrast on the real pixels (`examples/magazine`, slides 1, 2 and 4).
+- **Half photo**: the picture bleeds off one half, the text keeps its own margins on the other (`examples/magazine`, slide 3).
+- **Team**: up to four people, one line each about what they did that matters here, not their job history. Without portraits, use a crop of what they work on, never a grey silhouette (`examples/magazine`, slide 6).
+- **Table**: at most 5 rows by 4 columns, one row highlighted (07-charts.md).
 
 ## Containment
 
@@ -121,7 +158,7 @@ Text never leaves the box it sits in, in any frame and with any font:
 
 ## Imagery
 
-Everything should be drawn: SVG illustrations, HTML mock-ups of UI, charts. That keeps the deck one file, crisp at any size, animatable and exportable. When a real photo or screenshot is needed, embed it as a data URI or put it next to the deck and let `bundle` inline it. A photo covers the full slide or a clean crop of it; small photos in boxes read as clip art.
+Everything should be drawn: SVG illustrations, HTML mock-ups of UI, charts. That keeps the deck one file, crisp at any size, animatable and exportable. When a real photo or screenshot is needed, embed it as a data URI or put it next to the deck and let `bundle` inline it. A photo covers the full slide or a clean crop of it; small photos in boxes read as clip art. Use photos the user has the rights to. When there are none, a shader can draw a landscape or a texture once, at build time: [examples/magazine/photos.mjs](https://github.com/kiselas/every-slide-is-code/blob/main/examples/magazine/photos.mjs) renders four and embeds them.
 
 ## Style check before code
 

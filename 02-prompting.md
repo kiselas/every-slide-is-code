@@ -6,8 +6,17 @@
 - **The audience and the room.** Investors in a 20-minute slot, a board reading it cold as a PDF, 300 people at a conference, one skeptical CFO. This sets density, tone and how much the slides must work without the speaker.
 - **The raw material.** Numbers, quotes, the product, what was tried. Paste it; do not describe it. Say which numbers are real and which are placeholders.
 - **Length.** Minutes or slides. Rule of thumb: one slide per minute for a talk, fewer and denser for a read-alone PDF.
-- **Style in words, if it matters.** "Like a railway departure board", "Swiss poster", "lab notebook", "annual report from 1970". Not a mood board. If you have a brand, give the colours and fonts.
+- **Style in words, if it matters.** "Like a railway departure board", "Swiss poster", "lab notebook", "annual report from 1970". Not a mood board. If you have a brand, give the colours and fonts. If you have no opinion yet, say "show me three titles first": you get the same title in three styles and pick one.
 - **What to avoid, by name.** "No gradients, no icon grids, no stock-photo feel, no centred bullet lists." A general "don't make it look like AI" swaps one default for another.
+
+## Three titles first
+
+```
+Deck about [subject] for [audience]. Before anything else, show me the title slide in three styles
+that differ in kind, side by side, with one line on why each fits. I pick one, then you plan and build.
+```
+
+The agent runs `scripts/styles.mjs` for this (04-slide-design.md). You can also mix: "the second one, with the colours of the first".
 
 ## Two modes
 

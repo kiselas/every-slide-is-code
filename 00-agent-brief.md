@@ -16,7 +16,7 @@ Short rules. The details are in the neighbouring files.
 9. End on the decision or the ask, not on "Questions?".
 
 ## Visual
-10. Derive the style from the subject: its materials, era, craft, where it lives. A food-waste pitch can be a receipt; a logistics plan can be a departure board. If no style is given, propose one and say why.
+10. Derive the style from the subject: its materials, era, craft, where it lives. A food-waste pitch can be a receipt; a logistics plan can be a departure board. If no style is given, show the real title in three styles (`node scripts/styles.mjs --preview`, 04-slide-design.md) and wait for the choice; with nobody to ask, take the closest one and say why.
 11. Avoid the default look: purple-to-blue gradient, glassmorphism cards, a row of three icon cards, emoji bullets, everything centred, a dark navy background with a neon accent. Legitimate only when chosen on purpose.
 12. 4–6 colours with roles (background, ink, muted, rule, accent, second accent). The accent covers under 10% of a slide and carries meaning, the same meaning on every slide.
 13. One bold decision per deck. Everything else is disciplined.
@@ -67,4 +67,4 @@ Short rules. The details are in the neighbouring files.
 42. After runtime or transition changes run `npm test` and `npm run test:browser`: determinism, transition end frames, no `Math.random`, idle rendering.
 43. Sketch plugin: sketched shapes are drawn once from a seed (never `Math.random`), line boil runs only while the slide is live, morphing shapes stay clean (15-sketch-and-morph.md).
 44. Live annotation (`D` pen, `H` highlighter, `L` laser, `E` erase) exists only in live and presenter windows, never in exports; `data-annotate="off"` on `.deck` turns it off for kiosks (11-presenting.md).
-45. Start a palette from `scripts/palette.mjs` when no style is given; `check` flags text under 3:1 as an error and under the norm as a warning, so fix warnings before handing over (04-slide-design.md).
+45. For a style of your own, start the palette from `scripts/palette.mjs`; `check` flags text under 3:1 as an error and under the norm as a warning, so fix warnings before handing over (04-slide-design.md).

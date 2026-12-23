@@ -12,6 +12,9 @@ A diagram on a slide explains a mechanism: how data flows, what depends on what,
 | order in time | timeline or roadmap: one axis, milestones |
 | a hierarchy | tree or org chart, at most three levels |
 | overlap of two ideas | 2×2 matrix; Venn only for two or three sets |
+| who sends what to whom, in which order | sequence diagram: actors across, time down |
+| a process that crosses teams | swimlanes: one lane per role, time to the right |
+| a format, a packet, a budget | a strip to scale, cut into its parts |
 | a funnel | stages as bars of decreasing width, with the drop-off between them |
 | before / after | two panels with the same layout, the changed parts in the accent |
 
@@ -52,6 +55,40 @@ Use `<marker>` only for static diagrams: markers do not follow `draw` and they a
 - Draw requests as edges with a direction; draw data stores as a distinct shape (a cylinder or a box with a double top rule).
 - Build by request path: show what happens to one request, step by step, and light the path in the accent. Then show the rest in ink.
 - A second slide can `zoom` into one box (`data-origin` on it) to show its inside.
+
+## Sequence diagrams
+
+Actors across, time down, one arrow per message: the label above it, the duration under it. Work inside one actor is a small loop back to its own line. A lost message stops at 60% of the way with a cross; a message that can wait is dashed. Group messages into two or three steps, and the messages of a step follow each other with a 0.4 s delay. Keep it to four actors and six messages; the full version with loops and lost messages is in `examples/blueprint`, slides 3 and 4.
+
+```js
+Deck.slide('seq', {
+  steps: 1,
+  setup(el, { svg }) {
+    const g = el.querySelector('svg'), X = [130, 810, 1490], WHO = ['Phone', 'Cloud', 'Door'];
+    WHO.forEach((w, i) => {
+      svg('line', { x1: X[i], x2: X[i], y1: 64, y2: 460, stroke: 'var(--muted)', 'stroke-width': 3, 'stroke-dasharray': '10 8' }, g);
+      svg('rect', { x: X[i] - 120, y: 0, width: 240, height: 64, fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 3 }, g);
+      svg('text', { x: X[i], y: 42, 'text-anchor': 'middle', text: w, fill: 'var(--ink)' }, g);
+    });
+    // from, to, y, label, duration, step, delay
+    for (const [a, b, y, text, ms, step, delay] of [[0, 1, 150, 'open door 14', '120 ms', 0, .3], [1, 2, 260, 'unlock', '340 ms', 1, 0], [2, 1, 370, 'opened', '340 ms', 1, .4]]) {
+      const s = Math.sign(X[b] - X[a]), on = anim => (step ? { 'data-step': step, 'data-anim': anim } : { 'data-anim': anim }), line = { stroke: 'var(--ink)', 'stroke-width': 4, fill: 'none' };
+      svg('path', { d: `M${X[a]},${y} H${X[b]}`, ...line, ...on('draw'), 'data-delay': delay, 'data-dur': .5 }, g);
+      svg('path', { d: `M${X[b] - s * 16},${y - 11} L${X[b]},${y} l${-s * 16},11`, ...line, ...on('fade'), 'data-delay': delay + .4, 'data-dur': .2 }, g);
+      const t = svg('g', { ...on('fade'), 'data-delay': delay + .2 }, g), mid = (X[a] + X[b]) / 2;
+      svg('text', { x: mid, y: y - 16, 'text-anchor': 'middle', text, fill: 'var(--ink)' }, t); svg('text', { x: mid, y: y + 34, 'text-anchor': 'middle', text: ms }, t);
+    }
+  },
+});
+```
+
+## Swimlanes
+
+One horizontal lane per role, time to the right. A box sits in the lane of whoever does the work; a hand-over is an edge that changes lane, always leaving to the right and entering from the left. Give boxes columns (a start time), not free positions, so that parallel work lines up. The step fills the boxes that are new or that wait (`examples/blueprint`, slide 6).
+
+## To scale
+
+A packet, a day, a budget or a street drawn to scale needs no axis: one strip, cut in proportion, a dimension line with the number under each part. For a change, morph the widths of the same parts rather than drawing a second strip somewhere else (`examples/blueprint`, slide 5; the street cross-section in `examples/poster`, slide 4).
 
 ## Timelines and roadmaps
 

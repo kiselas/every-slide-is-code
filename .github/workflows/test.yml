@@ -25,6 +25,7 @@ jobs:
           export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium-browser || command -v chromium)"
           echo "Chrome: $CHROME_PATH ($("$CHROME_PATH" --version))"
           npm run test:lint
+          npm run test:styles
           npm run test:browser
       - name: Keep the frames of failing checks
         if: failure()
