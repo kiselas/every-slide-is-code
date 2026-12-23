@@ -1,0 +1,13 @@
+{
+  "name": "every-slide-is-code",
+  "owner": { "name": "Aleksandr Kiselev", "url": "https://github.com/kiselas" },
+  "description": "deck-kit: presentations as code",
+  "plugins": [
+    {
+      "name": "deck-kit",
+      "source": "./",
+      "description": "Presentation decks as code: animated charts, diagrams and transitions in one HTML file, with PDF and PPTX exports.",
+      "category": "productivity"
+    }
+  ]
+}

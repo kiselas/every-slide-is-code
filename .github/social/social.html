@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Source of social.png (1280×640, for GitHub: Settings → General → Social preview) and .claude-plugin/icon.png. Render: node .github/social/render.mjs -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=block">
+<style>
+  * { box-sizing: border-box; margin: 0; } body { width: 1280px; font-family: Archivo, Arial, sans-serif; }
+  #social { position: relative; width: 1280px; height: 640px; overflow: hidden; background: #f3f1eb; color: #111; }
+  #social h1 { position: absolute; left: 64px; top: 132px; font: 900 104px/.92 Archivo, Arial, sans-serif; letter-spacing: -.045em; }
+  #social p { position: absolute; left: 68px; top: 452px; width: 440px; font: 500 25px/1.4 Archivo, Arial, sans-serif; }
+  #social b { position: absolute; left: 68px; top: 64px; font: 700 26px/1 Archivo, Arial, sans-serif; }
+  .wall { position: absolute; left: 590px; top: -70px; display: grid; grid-template-columns: repeat(2, 400px); gap: 18px; rotate: -6deg; }
+  .wall img { width: 400px; height: 225px; object-fit: cover; display: block; } .wall div { display: grid; gap: 18px; align-content: start; } .wall div + div { margin-top: -96px; }
+  #icon { width: 1024px; height: 1024px; background: #d21c25; position: relative; overflow: hidden; }
+  #icon i { position: absolute; left: 172px; width: 680px; height: 383px; background: #f3f1eb; } #icon i:nth-child(1) { top: 196px; opacity: .38; scale: .8; } #icon i:nth-child(2) { top: 270px; opacity: .62; scale: .9; } #icon i:nth-child(3) { top: 366px; }
+  #icon svg { position: absolute; left: 172px; top: 366px; }
+</style>
+<div id="social">
+  <b>deck-kit</b>
+  <h1>Every<br>slide<br>is code</h1>
+  <p>An agent skill for presentations: one HTML file with charts, diagrams and transitions, PDF and PPTX.</p>
+  <div class="wall">
+    <div><img src="../../examples/magazine/preview.jpg"><img src="../../examples/board/preview.jpg"><img src="../../examples/showcase/preview.jpg"><img src="../../examples/demo/preview.jpg"></div>
+    <div><img src="../../examples/demo/stills/08-3.jpg"><img src="../../examples/poster/preview.jpg"><img src="../../examples/blueprint/preview.jpg"><img src="../../examples/sketch/preview.jpg"></div>
+  </div>
+</div>
+<div id="icon"><i></i><i></i><i></i><svg width="680" height="383" viewBox="0 0 680 383"><g fill="#111"><rect x="90" y="215" width="96" height="100"/><rect x="226" y="165" width="96" height="150"/><rect x="498" y="125" width="96" height="190"/></g><rect x="362" y="65" width="96" height="250" fill="#d21c25"/></svg></div>

@@ -57,13 +57,23 @@ See it live at [kiselas.github.io/every-slide-is-code](https://kiselas.github.io
 
 ## More decks
 
-Four examples, four looks. **[▶ Open the gallery](https://kiselas.github.io/every-slide-is-code/examples/)**, or open any `examples/*/deck.html` in Chrome.
+Eight examples, eight looks; every company and number in them is invented. **[▶ Open the gallery](https://kiselas.github.io/every-slide-is-code/examples/)**, or open any `examples/*/deck.html` in Chrome.
 
 <table>
 <tr>
+<td width="33%"><a href="https://kiselas.github.io/every-slide-is-code/examples/board/deck.html"><img src="examples/board/preview.jpg" alt="A split-flap board with the title in Russian"></a><br><b>Departure board, in Russian</b><br><sub>Split flaps, a histogram, a heatmap, Gantt bars that move. <a href="07-charts.md">07</a></sub></td>
+<td width="33%"><a href="https://kiselas.github.io/every-slide-is-code/examples/poster/deck.html"><img src="examples/poster/preview.jpg" alt="A white slide with a huge red 30 road sign"></a><br><b>Swiss poster</b><br><sub>Stopping distances in real time, a slopegraph, small multiples. <a href="07-charts.md">07</a></sub></td>
+<td width="33%"><a href="https://kiselas.github.io/every-slide-is-code/examples/blueprint/deck.html"><img src="examples/blueprint/preview.jpg" alt="A parcel locker drawn as a blueprint with dimensions"></a><br><b>Blueprint</b><br><sub>A sequence diagram, swimlanes, a packet drawn to scale. <a href="08-diagrams.md">08</a></sub></td>
+</tr>
+<tr>
+<td width="33%"><a href="https://kiselas.github.io/every-slide-is-code/examples/magazine/deck.html"><img src="examples/magazine/preview.jpg" alt="A dawn over foggy ridges with a large serif title"></a><br><b>Magazine</b><br><sub>Full photos, a quote, a team without portraits. The photos are shaders. <a href="04-slide-design.md">04</a></sub></td>
 <td width="33%"><a href="https://kiselas.github.io/every-slide-is-code/examples/showcase/deck.html"><img src="examples/showcase/preview.jpg" alt="Dark slide with three signal lines, their peaks marked at different times"></a><br><b>Product launch</b><br><sub>Dark stage, kinetic type, flash, whip, glitch and dither transitions. <a href="06-transitions.md">06</a> · <a href="10-stage.md">10</a></sub></td>
 <td width="33%"><a href="https://kiselas.github.io/every-slide-is-code/examples/code/deck.html"><img src="examples/code/preview.jpg" alt="Code diff with the added lines highlighted and explained"></a><br><b>Technical talk</b><br><sub>Code morphs between states, line focus, diffs, a file tree, a terminal. <a href="14-code-slides.md">14</a></sub></td>
+</tr>
+<tr>
 <td width="33%"><a href="https://kiselas.github.io/every-slide-is-code/examples/sketch/deck.html"><img src="examples/sketch/preview.jpg" alt="Hand-drawn architecture diagram with the bottleneck circled in red"></a><br><b>Hand-drawn</b><br><sub>Sketched SVG, shapes that morph into other shapes. <a href="15-sketch-and-morph.md">15</a></sub></td>
+<td width="33%"><a href="https://kiselas.github.io/every-slide-is-code/examples/demo/deck.html"><img src="examples/demo/preview.jpg" alt="Title slide of the Tare pitch with a scale read-out"></a><br><b>Seed pitch</b><br><sub>The demo from the section above. <a href="03-story.md">03</a> · <a href="07-charts.md">07</a></sub></td>
+<td width="33%"><a href="https://kiselas.github.io/every-slide-is-code/template/deck.html"><img src="examples/template.jpg" alt="Starter deck slide with one highlighted bar"></a><br><b>The starter deck</b><br><sub>Nine plain slides to begin from, in any of ten styles. <a href="04-slide-design.md">04</a></sub></td>
 </tr>
 </table>
 
@@ -73,17 +83,18 @@ deck-kit is a skill in the open [Agent Skills](https://agentskills.io) format: a
 
 | Where | How |
 |---|---|
-| **Claude Code** | `git clone https://github.com/kiselas/every-slide-is-code ~/.claude/skills/deck-kit` |
+| **Claude Code**, as a plugin | `/plugin install deck-kit --marketplace kiselas/every-slide-is-code` |
+| **Claude Code**, as a folder | `git clone https://github.com/kiselas/every-slide-is-code ~/.claude/skills/deck-kit` |
 | **Codex** (CLI, IDE, app) | `git clone https://github.com/kiselas/every-slide-is-code ~/.agents/skills/deck-kit` |
 | **ChatGPT** | download [deck-kit.zip](https://github.com/kiselas/every-slide-is-code/releases/latest/download/deck-kit.zip), then Plugins → Skills → Create → Upload from computer |
 | **Claude.ai / Claude Desktop** | the same [deck-kit.zip](https://github.com/kiselas/every-slide-is-code/releases/latest/download/deck-kit.zip), then Customize → Skills → Upload |
 
-For one project, clone into `.claude/skills/deck-kit` or `.agents/skills/deck-kit` inside the repository. The agent picks the skill up when the task is a presentation. To call it explicitly: `/deck-kit` in Claude Code, `$deck-kit` in Codex, `@deck-kit` in ChatGPT. Try:
+For one project, clone into `.claude/skills/deck-kit` or `.agents/skills/deck-kit` inside the repository. The agent picks the skill up when the task is a presentation. To call it explicitly: `/deck-kit` in Claude Code (`/deck-kit:deck-kit` for the plugin), `$deck-kit` in Codex, `@deck-kit` in ChatGPT. Try:
 
 ```
 Seed pitch for a service that turns hospital discharge notes into a plan the patient understands.
-10 slides, 6 minutes, illustrative numbers. Derive the style from the subject.
-Show the titles first, then the plan with charts and transitions, then build it,
+10 slides, 6 minutes, illustrative numbers. Show me the title in three styles and let me pick.
+Then show all the titles, then the plan with charts and transitions, then build it,
 run check and the contact sheet, and fix what you see.
 ```
 
@@ -116,9 +127,10 @@ node deck.mjs bundle ../my-deck.html offline.html   # fonts and CDN scripts inli
 
 Needs Node 18+ and Google Chrome; MP4 also needs ffmpeg. PDF and PPTX are deliberately static: PDF viewers do not play animation outside Acrobat, so every build's final state is designed to read on its own. PPTX slides are images, so their text cannot be edited in PowerPoint; edit the HTML and export again. Details in [12-export-qa.md](12-export-qa.md).
 
-Two more tools need only Node, no Chrome:
+Three more tools need only Node, no Chrome:
 
 ```bash
+node scripts/styles.mjs --preview titles.html --title "Every third flight leaves late" --pick board,poster,ledger   # one title, three looks
 node scripts/plan.mjs SCRIPT.md --check --animatic   # lint the storyline and time it before any slide exists
 node scripts/palette.mjs --accent "#dd4428"          # a palette with roles and measured contrast from one colour
 ```
@@ -131,7 +143,7 @@ node scripts/palette.mjs --accent "#dd4428"          # a palette with roles and 
 | [01-runtime.md](01-runtime.md) | Architecture, markup and JS reference, modes, gotchas |
 | [02-prompting.md](02-prompting.md) | How to brief a deck, templates, phrases for iteration |
 | [03-story.md](03-story.md) | Action titles, structures (pitch, SCQA, keynote), evidence |
-| [04-slide-design.md](04-slide-design.md) | Grid, palettes with roles, density, layouts |
+| [04-slide-design.md](04-slide-design.md) | Choosing the look, grid, palettes with roles, density, layouts |
 | [05-motion.md](05-motion.md) | What motion is for, easing, timing, builds |
 | [06-transitions.md](06-transitions.md) | Transitions as meaning, catalogue, camera world, morph |
 | [07-charts.md](07-charts.md) | Choosing a chart, honest charts, animated recipes |
@@ -147,13 +159,14 @@ node scripts/palette.mjs --accent "#dd4428"          # a palette with roles and 
 | [template/deck.html](template/deck.html) | Starter deck: builds, count, bars, line, flow, morph |
 | [export/](export/) | Exporter and linter (Node + Playwright) |
 | [template/SCRIPT.md](template/SCRIPT.md) | Storyline template for long decks |
-| [examples/](examples/) | Four decks: the Tare pitch with its storyline, a launch, a code talk, a sketched talk |
-| [scripts/](scripts/) | `sync-runtime.mjs` (new deck, refresh runtime), `plan.mjs` (storyline lint and timing), `palette.mjs` (palette from one colour), `pack-skill.sh` (zip for ChatGPT and Claude.ai; a `vX.Y.Z` tag builds it in CI) |
+| [examples/](examples/) | Eight decks: the Tare pitch with its storyline, a launch, a code talk, a sketched talk, a departure board, a poster, a blueprint, a magazine |
+| [scripts/](scripts/) | `sync-runtime.mjs` (new deck, refresh runtime), `plan.mjs` (storyline lint and timing), `palette.mjs` (palette from one colour), `styles.mjs` (one title in three styles, starter deck in ten), `pack-skill.sh` (zip for ChatGPT and Claude.ai; a `vX.Y.Z` tag builds it in CI) |
+| [CHANGELOG.md](CHANGELOG.md) | What changed between versions |
 | [sources.md](sources.md) | Sources and further reading |
 
 ## Contributing
 
-Pull requests are welcome: new chart and diagram recipes, transitions, prompts that worked for you (with a contact sheet), fixes to the runtime. Before sending, run `npm install`, then `npm test`, `npm run test:lint` and `npm run test:browser`.
+Pull requests are welcome: new chart and diagram recipes, transitions, prompts that worked for you (with a contact sheet), fixes to the runtime. Before sending, run `npm install`, then `npm test`, `npm run test:lint`, `npm run test:styles` and `npm run test:browser`.
 
 ## License
 

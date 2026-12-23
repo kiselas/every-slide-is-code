@@ -1,0 +1,10 @@
+{
+  "name": "deck-kit",
+  "description": "Presentation decks as code: one HTML file with animated charts, diagrams and cinematic transitions, a presenter view, and PDF, PPTX, GIF and MP4 exports.",
+  "version": "1.1.0",
+  "author": { "name": "Aleksandr Kiselev", "url": "https://github.com/kiselas" },
+  "homepage": "https://kiselas.github.io/every-slide-is-code/",
+  "repository": "https://github.com/kiselas/every-slide-is-code",
+  "license": "MIT",
+  "keywords": ["presentation", "slides", "deck", "pitch-deck", "keynote", "charts", "svg", "animation", "pptx", "pdf"]
+}
