@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - name: Unit tests (plan.mjs and friends)
         run: npm test
       - name: Browser tests (runtime contract, every deck)

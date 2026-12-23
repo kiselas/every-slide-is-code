@@ -207,7 +207,7 @@ body.dk-presenter { background: #111; color: #eee; overflow: hidden; }
 /* Blackbox: a flight recorder for production. The deck is its printout: warm graphite, paper-white ink, the recorder's orange.
    Orange means one thing, "the moment that matters" (the payoff words, the failure). Amber is recorded signal. */
 :root {
-  --bg: #15130f; --ink: #f1ece2; --muted: #9a9282; --rule: #3b362d; --accent: #ff5a1f; --amber: #e8b04a;
+  --bg: #15130f; --ink: #f1ece2; --muted: #aaa292; --rule: #3b362d; --accent: #ff5a1f; --amber: #e8b04a;
   --display: 'Space Grotesk', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
   --dk-letterbox: #0b0a08; --dk-progress: var(--accent); --dk-number-font: var(--mono); --dk-mark: rgba(255, 90, 31, .32);
   --dk-say-setup: var(--muted); --dk-say-pay: var(--accent); --dk-proof: var(--muted); --dk-proof-font: var(--mono);
@@ -2279,7 +2279,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
 </script>
 <script>
 const { svg, scaleLinear, linePath, ease, lerp, clamp, mix, seg, fx } = Deck;
-const C = { bg: '#15130f', accent: '#ff5a1f', amber: '#e8b04a', muted: '#9a9282', rule: '#3b362d' };
+const C = { bg: '#15130f', accent: '#ff5a1f', amber: '#e8b04a', muted: '#aaa292', rule: '#3b362d' };
 
 /* ── Stage: chapter light, vignette, film grain. Grain only ticks during transitions and on slides marked data-grain="live";
    elsewhere it is frozen, so a still slide goes idle. ?nograin removes it entirely. */

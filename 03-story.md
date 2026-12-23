@@ -84,7 +84,7 @@ Put the ask on that frame: the last slide stays up during Q&A, so it should be t
 ## Openings and endings
 
 - Open with the problem at human scale or with the one number that makes the room care. Not with an agenda, not with "About us".
-- The agenda, if any, is the argument in three lines (template slide 2), not a table of contents.
+- No agenda slide. If the room needs a map, give the argument itself in three lines (the causes, the options), not a table of contents.
 - End on the ask or the decision and the date. The last slide stays up during Q&A, so it should be the thing you want remembered. "Questions?" and "Thank you" are not endings; the check flags both.
 
 ## The script as data: SCRIPT.md

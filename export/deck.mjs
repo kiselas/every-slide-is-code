@@ -160,6 +160,20 @@ async function workerMain() {
     return { png, draw, cap: performance.now() - b };
   }
   const progress = n => parentPort.postMessage({ type: 'progress', n });
+  // The current frame with every text made invisible, as pixels the linter can read (window.__dkShot).
+  // -webkit-text-fill-color, not color: backgrounds and borders that use currentColor stay as painted.
+  async function shootBackdrop() {
+    const css = await page.addStyleTag({ content: '.dk-layer *{-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}.dk-layer :is(text,tspan,textPath){fill:transparent!important;stroke:transparent!important}' });
+    await rAF2();
+    const b64 = (await capture('png', 0, 1)).toString('base64');
+    await css.evaluate(e => e.remove());
+    await page.evaluate(async b64 => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+      const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(img, 0, 0);
+      window.__dkShot = c.getImageData(0, 0, cv.width, cv.height);
+    }, b64);
+  }
 
   const tasks = {
     async render(t) {   // a list of items, each a rest frame {i, step} or a timeline time {T}
@@ -248,7 +262,10 @@ async function workerMain() {
       for (const i of t.slides) {
         for (const st of info.all.filter(s => s.i === i)) {
           await page.evaluate(({ i, step }) => window.__deck.show(i, step), st);
-          out.rest.push({ st, found: await page.evaluate(lint, { contrast: true, rest: true }) });
+          let found = await page.evaluate(lint, { contrast: true, rest: true });
+          // Text over a gradient, an image or a textured canvas: measure it on a picture of the slide without its text.
+          if (found.some(x => x.kind === 'contrast-unknown')) { await shootBackdrop(); found = await page.evaluate(lint, { contrast: true, rest: true, shot: true }); }
+          out.rest.push({ st, found });
         }
         if (!t.timeline) continue;
         // Mid-animation frames: things that are fine at rest can spill out while they move or count.
@@ -796,6 +813,31 @@ function lint(opt = {}) {
     const px = Math.max(0, ...inkOf(n, el).map(g => Math.max(cut.top - g.top, g.bottom - cut.bottom, cut.left - g.left, g.right - cut.right)));
     if (px > Math.max(2, size * .03)) add('error', 'clipped-text', `${short(txt)} is cut by ${Math.round(px)}px`, px);
   }
+  // A letter that no webfont of the stack has is drawn by a system font: a Russian title in a Latin-only face.
+  // Google Fonts lists the characters of every file (unicode-range); a self-hosted face without a range is probed by width.
+  if (opt.rest) {
+    const faces = new Map(), miss = new Map(), known = new Map();
+    for (const f of document.fonts) {
+      const name = f.family.replace(/^["']|["']$/g, ''); if (/ Fallback$/.test(name) || f.status === 'error') continue;
+      const list = faces.get(name) || []; faces.set(name, list);
+      for (const m of f.unicodeRange.matchAll(/U\+([0-9A-F?]+)(?:-([0-9A-F]+))?/gi)) list.push([parseInt(m[1].replace(/\?/g, '0'), 16), parseInt(m[2] || m[1].replace(/\?/g, 'F'), 16)]);
+    }
+    const width = font => ch => { pen.font = font; return pen.measureText(ch).width; };
+    const has = (fam, ch) => {
+      const k = fam + ch; if (known.has(k)) return known.get(k);
+      const cp = ch.codePointAt(0), hit = faces.get(fam).filter(([a, b]) => cp >= a && cp <= b);
+      const ok = hit.length > 0 && (hit.some(([a, b]) => b - a < 0x10fff0) || width(`100px "${fam}", monospace`)(ch) === width(`100px "${fam}", serif`)(ch));
+      known.set(k, ok); return ok;
+    };
+    for (const { el, txt } of texts) {
+      const cs = getComputedStyle(el), stack = cs.fontFamily.split(',').map(f => f.trim().replace(/^["']|["']$/g, '')).filter(f => faces.has(f));
+      if (!stack.length) continue;
+      const bad = [...(cs.textTransform === 'uppercase' ? txt.toUpperCase() : txt)].filter(ch => /[\p{L}\p{N}\p{Sc}]/u.test(ch) && !stack.some(f => has(f, ch)));
+      if (!bad.length) continue;
+      const m = miss.get(stack[0]) || { n: 0, chars: new Set(), txt }; m.n++; bad.forEach(c => m.chars.add(c)); miss.set(stack[0], m);
+    }
+    for (const [fam, m] of miss) add('warn', 'missing-glyph', `${fam} has no "${[...m.chars].slice(0, 12).join('')}"${m.chars.size > 12 ? ` and ${m.chars.size - 12} more` : ''} (${m.n} text${m.n > 1 ? 's' : ''}, e.g. ${short(m.txt)}): a system font draws them; pick a face with this script (09-typography.md)`, 0, { gkey: `g|${fam}`, n: m.n });
+  }
   for (const el of layer.querySelectorAll('*')) {
     if (el instanceof SVGElement || alpha(el) < .05) continue;
     const cs = getComputedStyle(el);
@@ -970,6 +1012,17 @@ function lint(opt = {}) {
         if (bd.unknown) { unk = bd.unknown; continue; }
         const col = over(fg, bd.color), ratio = wcag(col, bd.color);
         if (!worst || ratio < worst.ratio) worst = { ratio, lc: apca(col, bd.color), col, bg: bd.color };
+      }
+      if (unk && opt.shot) {   // the worst tenth of the pixels behind each line: a grid line or a speck of grain does not decide
+        for (const r of rects) {
+          const S = window.__dkShot, x0 = Math.max(0, Math.floor(r.left)), x1 = Math.min(S.width, Math.ceil(r.right)), y0 = Math.max(0, Math.floor(r.top + r.height * .15)), y1 = Math.min(S.height, Math.ceil(r.bottom - r.height * .15));
+          const dx = Math.max(1, Math.floor((x1 - x0) / 60)), dy = Math.max(1, Math.floor((y1 - y0) / 14)), all = [];
+          for (let y = y0; y < y1; y += dy) for (let x = x0; x < x1; x += dx) { const o = (y * S.width + x) * 4, px = [S.data[o], S.data[o + 1], S.data[o + 2], 1], col = over(fg, px); all.push({ ratio: wcag(col, px), col, bg: px }); }
+          if (!all.length) continue;
+          const w = all.sort((a, b) => a.ratio - b.ratio)[Math.floor(all.length / 10)];
+          if (!worst || w.ratio < worst.ratio) worst = { ...w, lc: apca(w.col, w.bg) };
+        }
+        unk = null;
       }
       if (unk && !worst) { unknown(`<${unk.tagName.toLowerCase()}${unk.classList && unk.classList.length ? '.' + unk.classList[0] : ''}>`, txt); continue; }
       if (!worst) continue;

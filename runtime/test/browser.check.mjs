@@ -481,7 +481,7 @@ if (!only || 'template'.includes(only)) {
   const P = reporter('presenter view'), pb = await chromium.launch({ ...launch, args: ['--force-color-profile=srgb', '--disable-lcd-text'] });
   const fx = path.join(os.tmpdir(), `deck-kit-presenter-${process.pid}.html`);
   try {
-    const html = read('template/deck.html').replace(/(<section class="slide" id="agenda">[\s\S]*?)<aside class="notes">[\s\S]*?<\/aside>/,
+    const html = read('template/deck.html').replace(/(<section class="slide" id="causes">[\s\S]*?)<aside class="notes">[\s\S]*?<\/aside>/,
       '$1<aside class="notes"><p>Intro before any click.</p>' + '<p>A long introduction, so the notes have to scroll.</p>'.repeat(14) + '<p data-step="1">Point one.</p><p>More on point one.</p><p class="click">Point two.</p><p>▸ Point three, by the marker.</p><p>▸ A marker too many.</p></aside>');
     fs.writeFileSync(fx, html);
     const view = async (w, h, hash) => {

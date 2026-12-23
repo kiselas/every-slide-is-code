@@ -40,7 +40,8 @@ node deck.mjs check deck.html
 | `escapes-box` | text sticks out of the box it sits in (an element with a background or border), or out of the SVG rect/circle it is centred on; the message says by how many pixels |
 | `off-canvas` | a box extends past the slide edge (mark intended bleeds with `data-bleed`) |
 | `low-contrast` | text colour against the real backdrop under 4.5:1 (WCAG 2), or under 3:1 for text of 40 px and above: a warning between 3:1 and that norm, an error under 3:1; deliberately dimmed text (effective opacity under 0.9) is skipped; the message adds APCA Lc for information (see below) |
-| `contrast-unknown` | the backdrop is an image, video, gradient or a non-uniform canvas, so the contrast cannot be measured (warning) |
+| `contrast-unknown` | the text itself is painted with a gradient or a pattern, so there is no one colour to measure (warning) |
+| `missing-glyph` | a letter, digit or currency sign is not in any webfont of the stack, so a system font draws it: usually Cyrillic in a Latin-only face (warning; 09-typography.md) |
 | `density` | over 60 words on screen (warning) |
 | `notes` | a slide without speaker notes (warning) |
 | page errors | console errors and exceptions while rendering |
@@ -64,7 +65,7 @@ ERR   3.0   number  escapes-box (while animating, +1.20s): "re-entering data we 
 
 The summary line ends with the worst overflow in pixels, so a before/after comparison of a fix is one number.
 
-**Contrast.** `low-contrast` composites what is painted under each text line (element backgrounds, SVG shapes, opacity; a canvas such as a stage counts when the pixels under the line are uniform) and computes the WCAG 2 ratio of the text colour against it. The gate is 4.5:1, or 3:1 for text of 40 px and above on the 1080 canvas (04-slide-design.md). The message also shows APCA Lc (SAPC 0.0.98G-4g, the constants of Myndex's apca-w3) as information: Lc 60 is a common floor for body text, 75 is comfortable. It never fails the check. Findings are grouped by text colour with a count and examples, and printed once per slide, again only when a later step adds texts. A dimmed or faded state that is intended (the previous point of a build, an unlit indicator on an illustration) is reported too; mark it `data-lint-skip`. `--timeline` does not check contrast.
+**Contrast.** `low-contrast` composites what is painted under each text line (element backgrounds, SVG shapes, opacity; a canvas such as a stage counts when the pixels under the line are uniform) and computes the WCAG 2 ratio of the text colour against it. Over a gradient, a photo, a highlighter or a textured canvas it takes a picture of the slide without its text and uses the worst tenth of the pixels behind each line. The gate is 4.5:1, or 3:1 for text of 40 px and above on the 1080 canvas (04-slide-design.md). The message also shows APCA Lc (SAPC 0.0.98G-4g, the constants of Myndex's apca-w3) as information: Lc 60 is a common floor for body text, 75 is comfortable. It never fails the check. Findings are grouped by text colour with a count and examples, and printed once per slide, again only when a later step adds texts. A dimmed or faded state that is intended (the previous point of a build, an unlit indicator on an illustration) is reported too; mark it `data-lint-skip`. `--timeline` does not check contrast.
 
 With the severity policy above (a warning from 3:1 to the norm, an error under 3:1; dimmed builds are skipped) the demo deck had 45 warnings and no errors: 44 `low-contrast` and one `contrast-unknown`. The first version of the check reported 46 errors, all true positives by the rule as written: the muted colour `#857f72` on the paper (3.4:1, worst 3.38 on the grained stage) for every kicker, axis label and caption at 22 to 26 px; the accent `#dd4428` used as text on paper (3.6:1) and on the red tint under the margin gap (3.03:1), at 24 to 30 px; the green `#2b7a4b` (4.47:1, a hair under); the white step numbers on the accent discs (4.05:1). The unknown is the highlighter behind "$249 a month" (a gradient). The fix belongs in the deck's palette, not in the checker.
 
@@ -201,7 +202,7 @@ Open the deck, press through it once with presenter view open, and time it.
 - [ ] Invented numbers are labelled as illustrative
 
 **Slides**
-- [ ] `check` passes with no errors (contrast included: no `low-contrast`, every `contrast-unknown` looked at)
+- [ ] `check` passes with no errors (contrast included: no `low-contrast`, no `missing-glyph`, every `contrast-unknown` looked at)
 - [ ] Under 40 words per step; the rest in notes
 - [ ] One focal point per step
 - [ ] The accent has one meaning

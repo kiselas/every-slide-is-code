@@ -17,6 +17,23 @@
 
 Inter, Roboto and Montserrat are not wrong, but they are the default; choose them deliberately.
 
+### Cyrillic
+
+None of the display faces above has Cyrillic, and Google Fonts does not say so: the title is silently drawn in Georgia or Arial. For a deck in Russian, Ukrainian, Bulgarian or Serbian use these pairs (both faces have `cyrillic` and `cyrillic-ext` on Google Fonts, checked in December 2026):
+
+| Voice | Display | Text |
+|---|---|---|
+| Industrial, loud | Sofia Sans Extra Condensed 800–900 | IBM Plex Mono |
+| Editorial | Prata, or Cormorant 500–600 at large sizes | Golos Text |
+| Engineering | Geologica 700, or Unbounded 600 for few words | JetBrains Mono |
+| Finance, sober | Source Serif 4 | IBM Plex Sans |
+| Warm, human | Literata | Onest |
+| Swiss | Golos Text 800–900 | Golos Text |
+
+- Russian words are longer than English ones: expect 15–25% more width, set titles one size down and keep `data-fit="2"`.
+- Set `lang="ru"` on `<html>`: hyphenation and quotes depend on it. Use «ёлочки», the em dash with spaces, a non-breaking space after one-letter prepositions and between a number and its unit (`12&nbsp;млн&nbsp;₽`), a comma as the decimal separator.
+- `check` reports `missing-glyph` when a letter, a digit or a currency sign on a slide is not in the webfont. For another script (Greek, Vietnamese, Hebrew) the same check tells you whether the pair works.
+
 ## Sizes on the 1920×1080 canvas
 
 | Role | Size | Notes |

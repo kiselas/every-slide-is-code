@@ -27,7 +27,7 @@ jobs:
       - name: Check decks
         working-directory: export
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           node deck.mjs check ../template/deck.html
           node deck.mjs check ../examples/demo/deck.html --timeline
       - run: bash scripts/pack-skill.sh deck-kit.zip
