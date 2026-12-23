@@ -776,7 +776,7 @@ function lint(opt = {}) {
   for (let n; (n = tw.nextNode());) {
     const txt = n.textContent.replace(/\s+/g, ' ').trim(), el = n.parentElement;
     if (!txt || el.closest('.notes,[data-lint-skip]') || alpha(el) < .05) continue;
-    if (!el.closest('[data-code]')) words += txt.split(' ').length;   // every code token is its own text node; code is dense by nature (14-code-slides.md)
+    if (!el.closest('[data-code]')) words += txt.split(' ').filter(w => /\p{L}/u.test(w)).length;   // every code token is its own text node; code is dense by nature (14-code-slides.md)
     const cs = getComputedStyle(el);
     const k = el instanceof SVGElement && el.getScreenCTM ? Math.hypot(el.getScreenCTM().a, el.getScreenCTM().b) : 1;
     const size = parseFloat(cs.fontSize) * k;

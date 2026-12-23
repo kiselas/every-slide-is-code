@@ -477,6 +477,23 @@ if (!only || 'template'.includes(only)) {
 /* ───────────────────────── presenter view (11-presenting.md) ─────────────────────────
  * Notes are split by step (data-step, .click, or a leading ▸), the segment being spoken is marked and scrolled into view, the notes
  * of the next slide sit beside it, and the header never leaves the window. Runs on a template copy with step notes. */
+if (!only || 'fonts'.includes(only)) {   // text that only code writes: the deck is ready after its font file has arrived, not before
+  const P = reporter('late fonts'), fx = path.join(os.tmpdir(), `deck-kit-fonts-${process.pid}.html`), lb = await chromium.launch(launch);
+  try {
+    const css = '<style>@font-face{font-family:Late;src:url(https://fonts.test/late.woff2);unicode-range:U+0400-04FF;font-display:block}</style>';
+    const code = (hook) => `<!doctype html><html><head><meta charset="utf-8"><title>t</title><style id="deck-kit-css">${read('runtime/deck.css')}</style>${css}</head><body><div class="deck"><section class="slide" id="a"><h2 style="font-family:Late,serif">Latin</h2></section></div><script id="deck-kit-js">${read('runtime/deck.js').replace(/<\/script/gi, '<\\/script')}</script><script>Deck.slide('a', { steps: 1, ${hook} });</script></body></html>`;
+    for (const [what, hook] of [['setup', "setup(el) { el.querySelector('h2').textContent = 'Привет'; }"], ['the frame of step 1', "frame(el, st) { el.querySelector('h2').textContent = st.at(1) ? 'Привет' : 'Latin'; }"]]) {
+      fs.writeFileSync(fx, code(hook));
+      const p = await lb.newPage(); let served = false;
+      await p.route('https://fonts.test/**', async r => { await new Promise(f => setTimeout(f, 700)); served = true; await r.abort(); });
+      await p.goto(url(fx, '?render')); await p.waitForFunction(() => window.__ready === true);
+      P.need(served, `text written in ${what}: the font was requested and waited for`);
+      await p.close();
+    }
+  } finally { fs.rmSync(fx, { force: true }); await lb.close(); }
+  console.log(`late fonts\n${P.lines.join('\n') || '  all passed'}\n  ${P.checks} checks, ${P.fails.length} failed\n`);
+  if (P.fails.length) { console.error('\nFAILED:\n - ' + P.fails.join('\n - ')); process.exitCode = 1; }
+}
 if (!only || 'template'.includes(only)) {
   const P = reporter('presenter view'), pb = await chromium.launch({ ...launch, args: ['--force-color-profile=srgb', '--disable-lcd-text'] });
   const fx = path.join(os.tmpdir(), `deck-kit-presenter-${process.pid}.html`);

@@ -42,7 +42,7 @@ node deck.mjs check deck.html
 | `low-contrast` | text colour against the real backdrop under 4.5:1 (WCAG 2), or under 3:1 for text of 40 px and above: a warning between 3:1 and that norm, an error under 3:1; deliberately dimmed text (effective opacity under 0.9) is skipped; the message adds APCA Lc for information (see below) |
 | `contrast-unknown` | the text itself is painted with a gradient or a pattern, so there is no one colour to measure (warning) |
 | `missing-glyph` | a letter, digit or currency sign is not in any webfont of the stack, so a system font draws it: usually Cyrillic in a Latin-only face (warning; 09-typography.md) |
-| `density` | over 60 words on screen (warning) |
+| `density` | over 60 words on screen (warning); bare numbers, as in a table or a heatmap, do not count |
 | `notes` | a slide without speaker notes (warning) |
 | page errors | console errors and exceptions while rendering |
 

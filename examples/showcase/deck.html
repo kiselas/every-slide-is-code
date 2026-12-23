@@ -2231,6 +2231,12 @@ async function init() {
   for (const n of deckEl.querySelectorAll('[data-fit]')) fitText(n);
   for (const s of slides) parseBuilds(s);     // still laid out: an anim's init may measure (text splitting, custom anims)
   const used = new Set();
+  // Text written by setup or by frame may need another font file (a Cyrillic subset, a bold cut) that nothing asked for yet:
+  // draw every step at rest once while the slides are laid out, so the last fonts.ready below waits for those files too.
+  for (let k = 0, top = Math.max(...slides.map(s => s.steps)); k <= top; k++) {
+    for (const s of slides) if (s.hook.frame && k <= s.steps) renderSlide(s, k, Infinity, 0, true);
+    void deckEl.offsetHeight;
+  }
   for (const s of slides.slice(1)) { const c = trCfg(s, 1); if (!used.has(c.spec)) { used.add(c.spec); c.spec.init?.(); } }
   for (const s of slides) layerOn(s, false);
   html.classList.remove('dk-warm');
