@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org). A deck carries its own copy of the runtime, so an update never changes a finished deck; refresh one with `node scripts/sync-runtime.mjs my-deck.html`.
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-23)
 
 ### Added
 - **Three titles to choose from.** `scripts/styles.mjs` shows the deck's title in three of ten styles, then creates the starter deck in the chosen one, with Latin or Cyrillic fonts.
