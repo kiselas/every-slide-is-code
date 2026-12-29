@@ -17,6 +17,8 @@ in one HTML file, with a presenter view and PDF / PPTX exports.
 
 </div>
 
+[Changelog](CHANGELOG.md) · [Гайд на русском](https://kisel-it.ru/guides/presentation-with-ai)
+
 ## Why
 
 Ask a model for a presentation and you get the same deck every time: a dark gradient, three icon cards, bullet lists, topic titles like "Market", charts from a library with a legend nobody reads, and a fade between every slide. Or you get a .pptx that looks like 2012.
@@ -167,6 +169,11 @@ node scripts/palette.mjs --accent "#dd4428"          # a palette with roles and 
 ## Contributing
 
 Pull requests are welcome: new chart and diagram recipes, transitions, prompts that worked for you (with a contact sheet), fixes to the runtime. Before sending, run `npm install`, then `npm test`, `npm run test:lint`, `npm run test:styles` and `npm run test:browser`.
+
+## Author
+
+Made by the author of [Кисель в Айти](https://kisel-it.ru), a site in Russian with guides
+and free practice on AI agents, code and automation.
 
 ## License
 
